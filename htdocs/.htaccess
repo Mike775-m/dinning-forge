@@ -1,0 +1,107 @@
+# ============================================
+# DINING FORGE - HTACCESS OPTIMIZATION
+# ============================================
+
+# Enable rewrite engine
+RewriteEngine On
+
+# ============================================
+# IMAGE CACHING - THIS WILL SPEED UP IMAGES DRAMATICALLY
+# ============================================
+<IfModule mod_expires.c>
+    ExpiresActive On
+    
+    # Images - cache for 1 month (30 days)
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/jpg "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/gif "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/x-icon "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    
+    # CSS & JavaScript - cache for 1 week
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType text/javascript "access plus 7 days"
+    
+    # HTML - cache for 2 hours
+    ExpiresByType text/html "access plus 2 hours"
+</IfModule>
+
+# ============================================
+# COMPRESSION - MAKES FILES SMALLER
+# ============================================
+<IfModule mod_deflate.c>
+    # Compress HTML, CSS, JavaScript, Text, XML
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript
+    AddOutputFilterByType DEFLATE application/javascript application/x-javascript
+    AddOutputFilterByType DEFLATE application/json application/xml
+    
+    # Compress images (if supported)
+    AddOutputFilterByType DEFLATE image/svg+xml
+    
+    # Remove browser bugs
+    BrowserMatch ^Mozilla/4 gzip-only-text/html
+    BrowserMatch ^Mozilla/4\.0[678] no-gzip
+    BrowserMatch \bMSIE !no-gzip !gzip-only-text/html
+    Header append Vary User-Agent
+</IfModule>
+
+# ============================================
+# CACHE HEADERS - TELL BROWSER TO KEEP FILES
+# ============================================
+<IfModule mod_headers.c>
+    # Cache images for 30 days
+    <FilesMatch "\.(ico|jpg|jpeg|png|gif|webp|svg)$">
+        Header set Cache-Control "max-age=2592000, public, immutable"
+    </FilesMatch>
+    
+    # Cache CSS & JS for 7 days
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "max-age=604800, public"
+    </FilesMatch>
+    
+    # Cache HTML for 2 hours
+    <FilesMatch "\.(html|htm)$">
+        Header set Cache-Control "max-age=7200, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+# ============================================
+# SECURITY HEADERS
+# ============================================
+<IfModule mod_headers.c>
+    # Protect against XSS attacks
+    Header set X-XSS-Protection "1; mode=block"
+    
+    # Prevent MIME-type sniffing
+    Header set X-Content-Type-Options "nosniff"
+    
+    # Referrer policy
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ============================================
+# DISABLE DIRECTORY BROWSING
+# ============================================
+Options -Indexes
+
+# ============================================
+# PROTECT SENSITIVE FILES
+# ============================================
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "(config\.php|database\.php|functions\.php|.*\.log)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# ============================================
+# ERROR PAGES (Optional)
+# ============================================
+ErrorDocument 404 /DiningForge/error/404.php
+ErrorDocument 500 /DiningForge/error/500.php
